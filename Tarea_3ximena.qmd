@@ -1,0 +1,356 @@
+---
+title: "Tarea 3. Algunos Ejercicios"
+format: html
+editor: visual
+---
+
+```{r}
+#| code-fold: true
+#| message: false
+#| warning: false
+
+library(tidyverse)
+```
+
+```{r}
+#| code-fold: true
+
+calcular_bayes_2 <- function(prior, likelihood_pos, likelihood_neg) {
+  evidence <- likelihood_pos * prior + likelihood_neg * (1 - prior)
+  posterior <- (likelihood_pos * prior) / evidence
+  return(list(
+    evidence = evidence,
+    posterior = posterior,
+    improvement = posterior - prior
+  ))
+}
+```
+
+# Ejercicio 3
+Factories A and B produce computers. Factory A produces 4 times as many computers as factory B. The probability that an item produced by factory A is defective is 0.013 and the probability that an item produced by factory B is defective is 0.038.
+A computer is selected at random and it is found to be defective. What is the probability it came from factory A?
+Answer:
+
+```{r}
+P_A <- 4/5  # Probabilidad de que venga de A
+P_B <- 1/5  # Probabilidad de que venga de B
+
+P_defect_given_A <- 0.013  # Probabilidad de defecto dado A
+P_defect_given_B <- 0.038  # Probabilidad de defecto dado B
+
+# Probabilidad total de que sea defectuoso (Ley de probabilidad total)
+P_defect <- (P_defect_given_A * P_A) + (P_defect_given_B * P_B)
+
+# Probabilidad de que venga de A dado que es defectuoso (Teorema de Bayes)
+P_A_given_defect <- (P_defect_given_A * P_A) / P_defect
+
+# Mostrar resultados
+cat("=== PROBLEMA 3: TEOREMA DE BAYES ===\n")
+cat("P(A) =", P_A, "\n")
+cat("P(B) =", P_B, "\n")
+cat("P(Defectuoso|A) =", P_defect_given_A, "\n")
+cat("P(Defectuoso|B) =", P_defect_given_B, "\n")
+cat("P(Defectuoso total) =", P_defect, "\n")
+cat("\nRESPUESTA FINAL:\n")
+cat("P(A|Defectuoso) =", round(P_A_given_defect, 4), "\n")
+
+```
+
+
+# Ejercicio 4
+
+It is estimated that approximately 8.44% Americans are afflicted with diabetes. Suppose that a certain diagnostic evaluation for diabetes will correctly diagnose 98% of all adults over 40 with diabetes as having the disease and incorrectly diagnoses 3.5% of all adults over 40 without diabetes as having the disease.
+
+**Datos**
+
+-   $P(D)=0.0844$
+-   $P(T^+|D)=0.98$
+-   $P(T^+|D^c)=0.035$
+
+a)  Find the probability that a randomly selected adult over 40 does not have diabetes, and is diagnosed as having diabetes (such diagnoses are called "false positives").
+
+```{r}
+prob_diabetes <-0.0844
+prob_pos_diabetes <-0.98
+prob_pos_nodiabetes <- 0.035
+prob_pos_nodiabetes_conjunto <- prob_pos_nodiabetes*(1-prob_diabetes)
+
+```
+
+La probabilidad conjunta es $P(T^+\cap D^c)=`r round(prob_pos_nodiabetes_conjunto,5)`$
+
+b)  Find the probability that a randomly selected adult of 40 is diagnosed as not having diabetes.
+
+```{r}
+prob_neg_diabetes <- 1 - prob_pos_diabetes
+prob_neg_nodiabetes <- 1 - prob_pos_nodiabetes
+prob_neg_total <- (prob_neg_diabetes * prob_diabetes) + (prob_neg_nodiabetes * (1 - prob_diabetes))
+```
+
+La probabilidad es $P(T^-) = P(T^-|D) \cdot P(D) + P(T^-|D^c) \cdot P(D^c) = (1 - 0.98) \times 0.0844 + (1 - 0.035) \times (1 - 0.0844) = 0.88524$
+
+c)  Find the probability that a randomly selected adult over 40 actually has diabetes, given that he/she is diagnosed as not having diabetes (such diagnoses are called "false negatives").
+
+```{r}
+prob_false_negative <- (prob_neg_diabetes * prob_diabetes) / prob_neg_total
+```
+
+La probabilidad es $P(D|T^-) = \frac{P(T^-|D) \cdot P(D)}{P(T^-)} = \frac{(1 - 0.98) \times 0.0844}{0.88524} = 0.00191$
+
+# Ejercicio 5
+
+In a random sample of 1,000 people, it is found that 6.5% have a liver ailment. Of those who have a liver ailment, 7% are heavy drinkers, 55% are moderate drinkers, and 38% are nondrinkers. Of those who do not have a liver ailment, 11% are heavy drinkers, 42% are moderate drinkers, and 47% are nondrinkers.
+
+**Datos** 
+
+$P(L) = 0.065$
+
+$P(H|L) = 0.07$
+
+$P(H|L^c) = 0.11$
+
+If a person is chosen at random, and he or she is a heavy drinker, what is the empirical probability of that person having a liver ailment?
+
+```{r}
+P_L <- 0.065
+P_H_given_L <- 0.07
+P_H_given_noL <- 0.11
+P_noL <- 1 - P_L
+P_H <- (P_H_given_L * P_L) + (P_H_given_noL * P_noL)
+P_L_given_H <- (P_H_given_L * P_L) / P_H
+
+```
+
+La probabilidad es: $P(L|H) = \frac{P(H|L) \cdot P(L)}{P(H)} = \frac{0.07 \times 0.065}{0.1074} = 0.0424$
+
+
+# Ejercicio 6
+
+A biomedical research company produces 48% of its insulin at a plant in Kansas City, and the remainder is produced at a plant in Jefferson City. Quality control has shown that 0.6% of the insulin produced at the plant in Kansas City is defective, while 1.25% of the insulin produced at the plant in Jefferson City is defective. What is the probability that a randomly chosen unit of insulin came from the plant in Jefferson City given that it is defective?
+
+**Datos**
+
+$P(K) = 0.48$
+
+$P(J) = 0.52$
+
+$P(D|K) = 0.006$
+
+$P(D|J) = 0.0125$
+
+```{r}
+P_K <- 0.48
+P_J <- 0.52
+P_D_given_K <- 0.006
+P_D_given_J <- 0.0125
+P_D <- (P_D_given_K * P_K) + (P_D_given_J * P_J)
+P_J_given_D <- (P_D_given_J * P_J) / P_D
+```
+
+Probabilidad es: $P(J|D) = \frac{P(D|J) \cdot P(J)}{P(D)} = \frac{0.0125 \times 0.52}{0.00938} = 0.693$
+
+# Ejercicio 7
+
+Three airlines serve a small town in Ohio. Airline A has 54% of all scheduled flights, airline B has 28% and airline C has the remaining 18%. Their on-time rates are 81%, 68%, and 35%, respectively. A flight just left on-time. What is the probability that it was a flight of airline A?
+
+**Datos**
+
+$P(A) = 0.54$
+
+$P(B) = 0.28$
+
+$P(C) = 0.18$
+
+$P(O|A) = 0.81$
+
+$P(O|B) = 0.68$
+
+$P(O|C) = 0.35$
+
+```{r}
+P_A <- 0.54
+P_B <- 0.28
+P_C <- 0.18
+P_O_given_A <- 0.81
+P_O_given_B <- 0.68
+P_O_given_C <- 0.35
+P_O <- (P_O_given_A * P_A) + (P_O_given_B * P_B) + (P_O_given_C * P_C)
+P_A_given_O <- (P_O_given_A * P_A) / P_O
+```
+
+La probabilidad es: $P(A|O) = \frac{P(O|A) \cdot P(A)}{P(O)} = \frac{0.81 \times 0.54}{0.6908} = 0.633$
+
+# Ejercicio 8
+
+Bad gums may mean a bad heart.Researchers discovered that 77% of people who have suffered a heart attack had periodontal disease, an inflammation of the gums. Only 32% of healthy people have this disease. Suppose that in a certain community heart attacks are quite rare, occurring with only 13% probability.
+
+**Datos**
+
+$P(EA) = 0.13$
+
+$P(EP|EA) = 0.77$
+
+$P(EP|SA) = 0.32$
+
+A. If someone has periodontal disease, what is the probability that he or she will have a heart attack?
+
+```{r}
+P_EA <- 0.13
+P_EP_given_EA <- 0.77
+P_EP_given_SA <- 0.32
+P_SA <- 1 - P_EA
+
+P_EP <- (P_EP_given_EA * P_EA) + (P_EP_given_SA * P_SA)
+P_EA_given_EP <- (P_EP_given_EA * P_EA) / P_EP
+```
+
+Parte A:
+
+$P(EA|EP) = \frac{P(EP|EA) \cdot P(EA)}{P(EP)} = \frac{0.77 \times 0.13}{0.3785} = 0.2645$
+
+B. If 43% of the people in a community will have a heart attack, what is the probability that a person with periodontal disease will have a heart attack?
+
+```{r}
+P_EA_B <- 0.43
+P_SA_B <- 1 - P_EA_B
+
+P_EP_B <- (P_EP_given_EA * P_EA_B) + (P_EP_given_SA * P_SA_B)
+P_EA_given_EP_B <- (P_EP_given_EA * P_EA_B) / P_EP_B
+```
+
+Parte B: 
+
+$P(EA|EP) = \frac{P(EP|EA) \cdot P(EA)}{P(EP)} = \frac{0.77 \times 0.43}{0.5135} = 0.6449$
+
+
+# Ejercicio 9
+
+Transplant operations have become routine. One common transplant operation is for kidneys. The most dangerous aspect of the procedure is the possibility that the body may reject the new organ. There are several new drugs available for such circumstances and the earlier the drug is administered, the higher the probability of averting rejection. The New England Journal of Medicine recently reported the development of a new urine test to detect early warning signs that the body is rejecting a transplanted kidney. However, like most other tests, the new test is not perfect. In fact, 20% of negative tests and 9% of positive tests prove to be incorrect. Physicians know that in about 28% of kidney transplants the body tries to reject the organ. If the new test has a positive result (indicating early warning of rejection), what is the probability that the body is attempting to reject the kidney?
+
+**Datos**
+
+$P(R) = 0.28$
+
+$P(T^+|R) = 0.80$ 
+
+$P(T^+|R^c) = 0.09$ 
+
+```{r}
+# Probabilidades
+P_R <- 0.28
+P_Tpos_given_R <- 0.80   # 1 - 0.20
+P_Tpos_given_noR <- 0.09 # falsos positivos
+
+# Probabilidad de no rechazo
+P_noR <- 1 - P_R
+
+# Probabilidad total de test positivo
+P_Tpos <- (P_Tpos_given_R * P_R) + (P_Tpos_given_noR * P_noR)
+
+# Probabilidad condicional P(R|T+)
+P_R_given_Tpos <- (P_Tpos_given_R * P_R) / P_Tpos
+
+```
+
+Probabilidad para el problema de trasplante de riñón:
+
+$P(R|T^+) = \frac{P(T^+|R) \cdot P(R)}{P(T^+)} = \frac{0.80 \times 0.28}{0.2888} = 0.7756$
+
+
+# Ejercicio 12
+
+If P(E∩F)=0.0875,P(E|F)=0.35,and P(F|E)=0.7,then
+
+(a)P(E)=
+
+
+(b)P(F)=
+
+
+(c)P(E∪F)=
+
+
+(d) Are the events E
+ and Findependent? 
+
+```{r}
+# Datos proporcionados
+P_E_inter_F <- 0.0875
+P_E_given_F <- 0.35
+P_F_given_E <- 0.7
+
+# (a) Calcular P(E)
+P_E <- P_E_inter_F / P_F_given_E
+cat("(a) P(E) =", P_E, "\n")
+
+# (b) Calcular P(F)
+P_F <- P_E_inter_F / P_E_given_F
+cat("(b) P(F) =", P_F, "\n")
+
+# (c) Calcular P(E ∪ F)
+P_E_union_F <- P_E + P_F - P_E_inter_F
+cat("(c) P(E ∪ F) =", P_E_union_F, "\n")
+
+# (d) Verificar independencia
+# Dos eventos son independientes si P(E ∩ F) = P(E) * P(F)
+son_independientes <- abs(P_E_inter_F - (P_E * P_F)) < 1e-10
+cat("(d) ¿Son E y F independientes?", ifelse(son_independientes, "yes", "no"), "\n")
+
+```
+#Ejercicio 14
+
+For two events A and B,P(A)=0.7
+and P(B)=0.1
+.
+
+(a) If A and B are independent,then
+
+P(A∪B)=
+ 
+
+
+P(A|B)=
+ 
+
+P(A∩B)=
+ 
+
+(b) If A and B are dependent and P(A|B)=0.7,then
+
+P(A∩B)=
+ 
+
+P(B|A)=
+ 
+```{r}
+P_B <- 0.1
+
+# (a) Si A y B son independientes
+cat("=== PARTE (a) - EVENTOS INDEPENDIENTES ===\n")
+
+P_A_inter_B_indep <- P_A * P_B
+cat("P(A ∩ B) =", P_A_inter_B_indep, "\n")
+
+P_A_union_B_indep <- P_A + P_B - P_A_inter_B_indep
+cat("P(A ∪ B) =", P_A_union_B_indep, "\n")
+
+P_A_given_B_indep <- P_A  # Para eventos independientes
+cat("P(A|B) =", P_A_given_B_indep, "\n")
+
+# (b) Si A y B son dependientes y P(A|B) = 0.7
+cat("\n=== PARTE (b) - EVENTOS DEPENDIENTES ===\n")
+
+P_A_given_B_dep <- 0.7
+
+P_A_inter_B_dep <- P_A_given_B_dep * P_B
+cat("P(A ∩ B) =", P_A_inter_B_dep, "\n")
+
+P_B_given_A_dep <- P_A_inter_B_dep / P_A
+cat("P(B|A) =", P_B_given_A_dep, "\n")
+```
+
+
+
+
+
+
